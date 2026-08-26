@@ -2,7 +2,7 @@
 
 This draft describes the behavior visible in the current source. It does not publish a GitHub Release.
 
-**Release approval:** Pending Manual Verification
+**Release approval:** Verified for v0.1.0 public release
 
 ## Included
 
@@ -25,15 +25,15 @@ This draft describes the behavior visible in the current source. It does not pub
 
 - Source execution only in this repository snapshot; no release EXE is included.
 - Windows-only setup documentation.
-- Live integration requires manual validation and is not executed in CI.
+- Live integration was manually verified; it is not executed in CI and must be repeated after relevant platform or game changes.
 - Compatibility may change with CHZZK, `chzzkpy` or Dead Cells updates.
 - `bridge/dead_cells_chzzk_bridge.py` is canonical; the root entry point is a compatibility wrapper.
 
 ## Release checklist
 
-- [ ] Complete live CHZZK OAuth and chat test.
-- [ ] Complete Dead Cells connection and command test.
+- [x] Complete live CHZZK OAuth and chat test.
+- [x] Complete Dead Cells connection and command test.
 - [ ] Verify install and uninstall on a clean Windows environment.
-- [ ] Add demo media and its link to README.
+- [x] Add demo media and its link to README.
 - [ ] Review the staged commit for secrets and generated files.
 - [ ] Tag and publish the release manually.

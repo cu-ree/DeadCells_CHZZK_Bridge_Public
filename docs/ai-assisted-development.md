@@ -1,57 +1,70 @@
 # AI-assisted Development
 
-## Evidence boundary
+## Working principle
 
-This repository does not contain issue history, prompts, agent transcripts, pull-request discussion or other records that establish how AI was used during the original implementation.
+This project followed a human-led investigation and AI-assisted engineering model. The bridge was not produced by giving an AI tool a feature request and accepting the resulting code. Runtime behavior was investigated first; AI coding agents were then used to accelerate implementation and iterative debugging around facts observed by the developer.
 
-**TODO: 사용자 확인 필요** — 원 개발 과정에서 AI Coding Agent를 사용한 시점, 맡긴 작업, 검토 방식과 실제 통합 테스트 기록.
+## Human-led Investigation
 
-The portfolio-readiness pass documented in this file used an AI coding agent to inspect the repository, compare implementation and documentation, improve public-facing documentation, add conservative CI, and review secret-exposure risks. It did not rewrite authentication, message processing, IRC bridging or game commands.
+A significant part of this project was investigation rather than code generation. Before the final bridge structure was implemented, the developer manually observed how Dead Cells Streamer Mode established its connection and followed that connection path step by step.
 
-## Problem definition
+The investigation focused on concrete questions:
 
-The documented product problem is to bridge CHZZK realtime chat into the Twitch IRC-shaped input expected by Dead Cells Streamer Mode. For this pass, the narrower problem was to make the implementation, constraints and verification boundary understandable without changing working behavior or inventing outcomes.
+- Where did the game attempt to connect?
+- What connection flow did Streamer Mode expect?
+- At which boundary did a CHZZK-based input stop matching that flow?
+- Did the next experiment need to address authentication, local routing, TLS, protocol formatting, or message handling?
 
-## Where the AI agent was used in this pass
+Failures were reproduced and narrowed down one stage at a time. Candidate causes were separated, one element was changed, and the result was checked again in the actual Dead Cells and CHZZK environment. This investigation led to the local routing, TLS IRC compatibility layer, and message translation boundaries documented in the architecture.
 
-- Repository inventory and identification of the documented runtime entry point.
-- Static tracing of OAuth, chat events, transformation, queueing, TLS IRC and shutdown paths.
-- Comparison of claims in the existing documentation with files actually present.
-- Drafting architecture, decisions, release notes and product case study from code evidence.
-- Adding a minimum CI workflow and a safe `.env.example`.
-- Static checks for credential-file patterns, certificates, keys, personal paths and generated data.
+No specific packet-capture or traffic-inspection product is claimed because the repository does not record which tools were used.
 
-The agent was not used to add product functionality, redesign the protocol or publish a GitHub release.
+## Iterative engineering cycle
 
-## Developer-owned decisions
+```text
+Observe
+→ trace the connection path
+→ isolate the failure boundary
+→ form a hypothesis
+→ change one element
+→ run in the real environment
+→ verify
+→ repeat
+```
 
-The developer remains responsible for:
+AI coding agents supported code drafting and refinement, error interpretation, implementation alternatives, code explanation, and debugging hypotheses. Observations from the real runtime determined which suggestions were relevant and which change should be tested next.
 
-- Defining the user problem and supported feature boundary.
-- Choosing the localhost/TLS/IRC architecture and accepting its system-level trade-offs.
-- Registering the CHZZK application and protecting its credentials.
-- Confirming which game commands constitute acceptance criteria.
-- Testing with a real CHZZK account and a real Dead Cells session.
-- Assessing platform-policy and security implications.
-- Deciding whether the project is ready to release, commit and push.
+## Responsibility Split
 
-## How AI-produced changes were verified
+| Area | Human-led | AI-assisted |
+|---|---|---|
+| Problem discovery | Identified the incompatibility and target viewer behavior | Helped organize findings into implementation tasks |
+| Connection investigation | Traced the runtime connection path and reproduced failures | Helped interpret observations and review hypotheses |
+| Root-cause analysis | Narrowed down the failing boundary through experiments | Suggested candidate causes and implementation approaches |
+| Architecture | Selected the local bridge direction and validated its constraints | Helped compare implementation alternatives |
+| Implementation | Reviewed, integrated, and accepted changes | Drafted or refined implementation code |
+| Debugging | Reproduced failures and verified fixes in the real environment | Interpreted errors and proposed focused fixes |
+| Validation | Tested with actual CHZZK and Dead Cells | Helped structure test cases and static checks |
+| Final decisions | Approved the technical direction, behavior, public scope, and release readiness | Advisory role |
 
-- `python -m compileall` checks Python syntax.
-- Entry-point import validation checks that module initialization succeeds without starting OAuth or the server.
-- README local links are checked against files in the repository.
-- Workflow YAML is parsed when a YAML parser is available and its commands are also executed locally where possible.
-- Core source files are left unchanged in this documentation pass.
-- Secret review reports file presence and suspicious patterns without printing secret values.
+## AI use in the portfolio-readiness pass
 
-The following were **not** verified by the agent in this environment:
+The later documentation and public-release pass used an AI coding agent for:
 
-- Live CHZZK OAuth and chat connection.
-- Live Dead Cells Streamer Mode connection.
-- Game behavior for each command and vote choice.
-- Certificate-store and hosts changes.
-- Recovery behavior during real network failures.
+- Repository inventory and static tracing of OAuth, chat events, translation, queueing, TLS IRC, and shutdown paths.
+- Comparing documentation claims with files and behavior visible in the repository.
+- Drafting architecture, decision, case-study, and release documentation from available evidence.
+- Adding conservative CI and reviewing secret-exposure risks.
+- Checking links, syntax, imports, workflow structure, and staged public files.
 
-## Benefits and limitations observed
+That pass did not redesign authentication, the message bridge, IRC behavior, or game commands.
 
-AI accelerated repository-wide tracing, documentation cross-checking and repetitive consistency work. It was also useful for separating code-supported facts from assumptions. It could not substitute for access to accounts, the running game, historical intent or release authority. Human review and real integration testing therefore remain release gates.
+## Verification and evidence boundary
+
+AI-produced or AI-assisted changes were checked through Python compilation, entry-point import validation, documentation link checks, workflow validation, secret review, and developer review. The developer separately completed the live CHZZK and Dead Cells integration test recorded in [Manual Integration Test](manual-integration-test.md).
+
+Exact historical prompts, agent transcripts, and the names of network-inspection tools used during the original investigation are not present in the repository. This document therefore describes responsibility and method at the level confirmed by the developer without inventing tool-specific evidence.
+
+## Benefits and limits
+
+AI shortened the path from an investigated hypothesis to testable code and helped with repetitive implementation and review. It did not replace access to the real systems, observation of runtime behavior, failure reproduction, technical judgment, or final acceptance. Its value in this project was leverage applied after the problem boundary had been investigated by the developer.

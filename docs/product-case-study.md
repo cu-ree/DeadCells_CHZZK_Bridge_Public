@@ -12,6 +12,8 @@ The primary user is a Windows-based Dead Cells streamer who broadcasts on CHZZK 
 
 CHZZK provides authenticated realtime chat events through its own API and client model. Dead Cells initiates a TLS IRC connection to Twitch, performs an IRC-style handshake, and consumes channel messages. The useful product boundary is therefore not another chat UI; it is a translation layer between two existing interfaces.
 
+This product boundary was not selected from the idea alone. It emerged from human-led runtime observation, connection-path tracing, repeated failure reproduction, and isolation of the point where the expected Streamer Mode flow stopped matching CHZZK.
+
 ## Minimum viable scope
 
 The first useful flow is:
@@ -47,9 +49,7 @@ Not part of this product scope:
 
 ## Verification
 
-The code can be checked automatically for dependency installation, syntax and import integrity. Actual product acceptance requires a CHZZK account, OAuth credentials, Windows system configuration and a running copy of Dead Cells. The repository includes a manual checklist, but it does not contain evidence sufficient to claim that this environment completed those live checks.
-
-**TODO: 사용자 확인 필요** — 마지막 실제 CHZZK/Dead Cells 통합 테스트의 날짜, 환경, tested commands and result.
+The code is checked automatically for dependency installation, syntax and import integrity. Product acceptance was also verified manually by the developer with an actual CHZZK connection and a running Dead Cells environment. The tested integration scenarios and the limits of the recorded metadata are documented in the [Manual Integration Test](manual-integration-test.md).
 
 ## Product and technical trade-offs
 
@@ -61,12 +61,12 @@ Using the game's existing Streamer Mode minimizes product scope and preserves fa
 - Platform or game updates can invalidate connection assumptions.
 - The canonical implementation is under `bridge/`; the root file is retained only as a compatibility launcher.
 - There is no automated live integration test or published executable in this repository snapshot.
-- Live reconnect behavior and every supported game command need release-time manual validation.
+- Future platform or game updates will require the manual integration checklist to be repeated.
 
 ## Meaningful next steps
 
-1. Run and record the manual acceptance checklist on the supported Windows environment.
-2. Capture a short demo showing CHZZK input, bridge logs and the resulting game interaction.
-3. Publish a signed or checksum-documented package only after reproducing the integration test.
+1. Record exact environment versions during the next regression test.
+2. Repeat the manual checklist after relevant CHZZK, dependency, or Dead Cells updates.
+3. Publish a signed or checksum-documented package only when an executable distribution is intentionally introduced.
 
 These steps improve trust and usability without expanding the project into an unrelated product.

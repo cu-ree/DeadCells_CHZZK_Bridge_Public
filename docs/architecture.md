@@ -81,4 +81,4 @@ The design adapts the external boundary instead of modifying the game. Async tas
 - Depends on undocumented assumptions about the IRC subset expected by the game and on `chzzkpy` internals for token restoration.
 - No exponential reconnect loop is implemented for a failed CHZZK connection.
 - No automated end-to-end test can exercise CHZZK OAuth and Dead Cells in CI.
-- Live behavior still requires the manual integration checklist before release.
+- Live behavior was verified with the manual integration checklist; the checklist must be repeated after relevant platform or game changes.

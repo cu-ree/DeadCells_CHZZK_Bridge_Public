@@ -14,6 +14,24 @@ CHZZK 실시간 채팅을 Dead Cells Streamer Mode가 이해하는 Twitch IRC �
 
 Dead Cells Streamer Mode는 Twitch IRC 서버의 채팅 입력을 기대하지만 CHZZK 채팅과 직접 호환되지 않습니다. 이 프로젝트는 CHZZK 인증과 실시간 채팅 수신을 담당하고, 게임이 접속하려는 Twitch IRC 주소를 로컬 TLS 서버로 라우팅해 메시지를 전달합니다.
 
+## Investigation & Debugging Approach
+
+This project did not start with code generation. I first investigated the runtime behavior and connection path used by Dead Cells Streamer Mode, reproduced the integration failures, and narrowed down where the Twitch-compatible flow and CHZZK stopped matching.
+
+The development cycle was iterative:
+
+```text
+Observe failure
+→ trace the connection path
+→ isolate the failing boundary
+→ form a hypothesis
+→ change one part of the bridge
+→ verify it with the real Dead Cells and CHZZK environment
+→ repeat
+```
+
+AI coding agents accelerated implementation, code investigation, error interpretation, and hypothesis review. The network investigation, problem framing, runtime experiments, validation, and final technical decisions remained human-led.
+
 ## What it does
 
 1. CHZZK OAuth로 사용자를 인증하고 토큰을 로컬에 저장합니다.
@@ -115,7 +133,7 @@ python bridge/dead_cells_chzzk_bridge.py
 
 - 소스 코드 기반 Windows 로컬 브릿지 구현: 완료
 - Python 정적 컴파일 검증: 자동화
-- 실제 CHZZK 및 Dead Cells 통합: 사용자 환경에서 수동 검증 필요
+- 실제 CHZZK 및 Dead Cells 통합: 사용자 환경에서 수동 검증 완료
 - 배포 EXE 및 GitHub Release: 현재 저장소에는 없음
 - 자동 통합 테스트: 외부 인증, 게임 실행, 관리자 권한이 필요해 CI 범위에서 제외
 
@@ -124,6 +142,7 @@ python bridge/dead_cells_chzzk_bridge.py
 - [Architecture](docs/architecture.md)
 - [Technical Decisions](docs/technical-decisions.md)
 - [AI-assisted Development](docs/ai-assisted-development.md)
+- [Debugging Case Study — network investigation, failure isolation, and iterative validation](docs/debugging-case-study.md)
 - [Product Case Study](docs/product-case-study.md)
 - [Installation Guide](docs/INSTALL.md)
 - [Manual Integration Test](docs/manual-integration-test.md)
