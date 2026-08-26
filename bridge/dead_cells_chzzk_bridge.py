@@ -40,9 +40,7 @@ from urllib.parse import urlparse
 
 from dotenv import load_dotenv
 
-# PyInstaller --onefile exe와 일반 Python 스크립트에서 기준 디렉토리를 다르게 설정
-# exe 실행 시: exe 파일이 있는 폴더를 프로젝트 루트로 사용
-# 스크립트 실행 시: bridge/ 의 2단계 상위 폴더를 프로젝트 루트로 사용
+# PyInstaller exe 실행 시 exe 위치를 프로젝트 루트로, 스크립트 실행 시 bridge/의 2단계 상위를 루트로 사용
 if getattr(sys, "frozen", False):
     ROOT = Path(sys.executable).parent
 else:
@@ -99,6 +97,22 @@ def sanitize_nick(nickname: str) -> str:
 def escape_tag(value: str) -> str:
     """IRCv3 태그 값에서 ;, 공백, \\ 를 _ 로 치환."""
     return re.sub(r"[;\s\\]", "_", value)
+
+
+def transform_chzzk_message_for_dead_cells(content: str, channel: str | None) -> str | None:
+    """치지직 채팅 메시지를 Dead Cells에 전달할 메시지로 변환."""
+    command, sep, rest = content.partition(" ")
+    if command.lower() != "!say":
+        return content
+
+    message = rest.strip() if sep else ""
+    if not message:
+        return None
+
+    mention_target = (channel or "").lstrip("#")
+    transformed = f"@{mention_target} {message}"[:MSG_MAX_LEN]
+    print(f"[시참] 말풍선 메시지 변환: {content} → {transformed}")
+    return transformed
 
 
 # ── IRC 프로토콜 헬퍼 ────────────────────────────────────────────────────────────
@@ -264,7 +278,7 @@ async def handle_irc_client(
                     continue
 
                 if line.startswith("PASS"):
-                    pass  # Dead Cells가 보내는 Twitch OAuth 토큰은 로컬 브릿지에서는 사용하지 않음
+                    pass  # OAuth 토큰 무시 (로컬 서버)
 
                 elif line.startswith("NICK"):
                     nick = line.split(" ", 1)[1].strip()
@@ -386,7 +400,7 @@ async def restore_user_client(client, token_data: dict):
             expires_in=token_data.get("expires_in", 86400),
         )
         return await client.get_user_client(access_token)
-    except Exception as e:
+    except Exception:
         print("[계정] 저장된 로그인 정보가 만료됐습니다. 다시 로그인합니다.")
         TOKEN_FILE.unlink(missing_ok=True)
         return None
@@ -438,8 +452,15 @@ async def run_chzzk_chat(client, user_client, queue: asyncio.Queue, state: dict)
             print("[시참] pickme 감지!")
 
         if state["connected"]:
+            dead_cells_content = transform_chzzk_message_for_dead_cells(
+                content,
+                state.get("channel"),
+            )
+            if dead_cells_content is None:
+                return
+
             try:
-                queue.put_nowait((nick, content))
+                queue.put_nowait((nick, dead_cells_content))
             except asyncio.QueueFull:
                 print(f"[경고] 처리 중인 메시지가 너무 많아 건너뜁니다: {content[:40]!r}")
 
